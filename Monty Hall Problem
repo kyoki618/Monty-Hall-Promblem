@@ -1,0 +1,43 @@
+import random
+
+
+def play_round(switch_door: bool) -> bool:
+    doors = [0, 1, 2]
+
+    # 隨機決定獎品在哪一扇門，以及玩家一開始選哪一扇門。
+    prize_door = random.choice(doors)
+    player_choice = random.choice(doors)
+
+    # 主持人只能打開一扇沒有獎品、也不是玩家所選的門。
+    available_goat_doors = [
+        door for door in doors
+        if door != player_choice and door != prize_door
+    ]
+    host_opens = random.choice(available_goat_doors)
+
+    # 如果採用換門策略，玩家會改選剩下那扇未被打開的門。
+    if switch_door:
+        player_choice = next(
+            door for door in doors
+            if door != player_choice and door != host_opens
+        )
+
+    return player_choice == prize_door
+
+
+def run_simulation(total_rounds: int = 1000) -> None:
+    #模擬「不換門」與「換門」策略
+    stay_wins = sum(play_round(switch_door=False) for _ in range(total_rounds))
+    switch_wins = sum(play_round(switch_door=True) for _ in range(total_rounds))
+
+    stay_rate = stay_wins / total_rounds * 100
+    switch_rate = switch_wins / total_rounds * 100
+
+    print(f"模擬結果（各模擬 {total_rounds} 次）")
+    print("-" * 45)
+    print(f"不換門策略：{stay_wins:4d} 次中獎 / {total_rounds} 次 = {stay_rate:.2f}%")
+    print(f"換門策略：  {switch_wins:4d} 次中獎 / {total_rounds} 次 = {switch_rate:.2f}%")
+
+
+if __name__ == "__main__":
+    run_simulation(1000)
